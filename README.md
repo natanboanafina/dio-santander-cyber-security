@@ -31,15 +31,15 @@ A flag `-n` é usada para impedir a resolução de DNS.
  
 3- Identificação de Serviços e Versões
 
- - Comando 1: `sudo nmap -0 <IP>`
+ - Comando 1: `sudo nmap -O <IP>`
  - Comando 2: `sudo nmap -sV -sC <IP>`
  - Comando 3: `sudo nmap -A <IP>`
  - Print: [Identificação de SO](images/identificacao-do-SO-alvo.png) / [Identificação de Serviços 1](images/identificacao-servicos-1.png) / [Identificação de Serviços 2](images/identificacao-servicos-2.png) / [Identificação de Serviços 3](images/identificacao-servicos-3.png)
- - Explicação: a flag `-O` é usada para identificar o Sistema Operacional do IP alvo. Quanto à flag `-sV`, ela é usada para para identificar programa - e sua versão - rodado na porta; a flag `sC` é usada para executar scripts padrões afim de coletar dados de configuração do programa que roda nas portas; a flag `-A` funciona unindo as funções de `-sC`, `-sV` e `-O`.
+ - Explicação: a flag `-O` é usada para identificar o Sistema Operacional do IP alvo. Quanto à flag `-sV`, ela é usada para para identificar programa - e sua versão - rodado na porta; a flag `sC` é usada para executar scripts padrões a fim de coletar dados de configuração do programa que roda nas portas; a flag `-A` funciona unindo as funções de `-sC`, `-sV` e `-O`.
  
 4- Enumeração de Configuração e Autenticação
  - Após as etapas anteriores, que, dentre outras informações, retornaram as portas abertas, algumas dessas portas foram divididas em grupos por semelhança de função ou de fragilidade.
- - As subetapas são: 4.1 - Serviços Legados de Acesso Remoto e Shells Diretos; 4.2 - Compartilhamento de Arquivos e Redes; 4.3 - Serviços de Autenticação Padrão; 4.4 - Bancos de Dados Expostos na Rede; 4.5 - Aplicação Web e Middleware; 4.6 - Serviços Auxiliares e Específicos.
+ - As subetapas são: 4.1- Serviços Legados de Acesso Remoto e Shells Diretos; 4.2- Compartilhamento de Arquivos e Redes; 4.3- Serviços de Autenticação Padrão; 4.4- Bancos de Dados Expostos na Rede; 4.5- Aplicação Web e Middleware; 4.6- Serviços Auxiliares e Específicos.
  
 4.1- Serviços Legados de Acesso Remoto e Shells Diretos
  - Esta subetapa trata de analisar portas que tendem a conceder acesso direto ou que se baseiam em host sem criptografia.
@@ -49,7 +49,7 @@ A flag `-n` é usada para impedir a resolução de DNS.
  - Print: [Serviços Legados e Shells Diretos](images/servicos-legados-e-shells-diretos.png) 
  - Explicação: o comando `sudo nmap -sS -sV -sC -n -p <portas> <IP>`varreu e aplicou scripts padrão de enumeração, através da flag -sC, além de retornar informações já citadas anteriormente, através das flags `sS`e `-sV`. As portas discriminadas após a flag `-p` são conhecidas por rodar serviços legados de acesso remoto que expõem fragilidades como: tráfego de credenciais sem criptografia, autenticação baseada apenas em confiança de host, vulnerabilidade a ataques de brute force e exposição direta de shell administrativo sem autenticação.
 
-4.2 - Compartilhamento de Arquivos e Redes 
+4.2- Compartilhamento de Arquivos e Redes 
  - Nesta subetapa, serão enumerados os serviços de compartilhamento de arquivos e chamadas remotas (como NFS e Samba) nas portas já identificadas. O objetivo é verificar pastas da rede expostas sem autenticação, além de listas de usuários do S.O.
  
  - Comando: `sudo nmap -sS -sV -n -p 111,139,445,2049 --script="smb-enum-shares,smb-enum-users,nfs-showmount,rpcinfo" <IP>`
@@ -57,11 +57,11 @@ A flag `-n` é usada para impedir a resolução de DNS.
  - Explicação: cada um dos cripts usados (`--script=SCRIPTS`) interage com serviços rodando em portas específicas (`-p <PORTS>`).
     * Com o script `rpcinfo`, consulta-se o serviço `rpcbind` na porta 11 para descobrir em quais portas estão rodando os serviços RPC.
     * Após a descoberta dessas portas, o script `nfs-showmount` simula o comando `showmount -e` do Linux, objetivando o retorno da tabela do arquivo `/etc/exports`. No caso do Metasploitable2, a principal vulnerabilidade encontrada foi a exportação total do diretório raiz (`/`) para qualquer endereço IP (`*`).
-    * Com o script `smb-enum-user`, visamos listar todas as pastas compartilhadas na rede via SMB/Samba e verificar as permissões de leitura e escrita (`READ/WRITE`) para usuários anônimos.
+    * Com o script `smb-enum-shares`, visamos listar todas as pastas compartilhadas na rede via SMB/Samba e verificar as permissões de leitura e escrita (`READ/WRITE`) para usuários anônimos.
     * Por fim, com o script `smb-enum-users`, busca-se extrair a lista de contas reais cadastradas no sistema operacional alvo.
 
-4.3 - Serviços de Autenticação Padrão 
- - Etapa dedicada à inspeção de serviços de autenticação padrão disponíveis no IP alvo.
+4.3- Serviços de Autenticação Padrão 
+ - Etapa dedicada à enumeração de serviços de autenticação padrão disponíveis no IP alvo.
  
  - Comando: `sudo nmap -sS -sV -n -p 21,22,2121,5900 --script="ftp-anon,ssh-auth-methods,vnc-info" <IP>`
  - Print: [Serviços de Autenticação Padrão](images/servicos-de-autenticacao-padrao.png)
@@ -70,21 +70,82 @@ A flag `-n` é usada para impedir a resolução de DNS.
     * `ssh-auth-methods`: tenta identificar, na porta `22`, onde roda `SSH` por padrão, os mecanismos de login aceitos. O script envia uma requisição de autenticação com um método `none` para um usuário de teste e o servidor retorna com uma mensagem de falha, listando os métodos suportados (`publickey`, `password`, `keyboard-interactive`).
     * `vnc-info`: inspeciona a porta `5900`, responsável por rodar o serviço `VNC` (baseado no protocolo `RFB`), permitindo descobrir se o VNC está aberto sem senha ou se usa autenticação simples por senha.
     
-4.4 - Bancos de Dados Expostos na Rede 
- - Etapa dedicada à inspeção de serviços de autenticação padrão disponíveis no IP alvo.
+4.4- Bancos de Dados Expostos na Rede 
+ - Etapa dedicada à enumeração de bancos dedados expostos na rede.
  
  - Comando: `sudo nmap -sS -sV -n -p 3306,5432 --script="mysql-empty-password,mysql-info,pgsql-brute" --script-args="unpwdb.timelimit=10s" <IP>`
  - Print: [Bancos de Dados Expostos na Rede ](images/bancos-de-dados-expostos-na-rede.png)
  - Explicação: quando Bancos de Dados não estão configurados corretamente, eles ficam expostos em portas como `3306`, para o MySQL, e `5432`, para o PostgreSQL. 
-    * Uma vez confirmada a exposição, podemos tentar a conexão usando o script `mysql-info`, na porta `3306`, afim de conseguir informações como: versão, protocolo, se o servidor exige e/ou suporta conexão SSL/TLS etc.
+    * Uma vez confirmada a exposição, podemos tentar a conexão usando o script `mysql-info`, na porta `3306`, a fim de conseguir informações como: versão, protocolo, se o servidor exige e/ou suporta conexão SSL/TLS etc.
     * Com o script `mysql-empty-password`, verifica-se a possibilidade de conexão remota sem senha via usuário root ou usuário anônimo.
     * No caso do MySQL, a principal vulnerabilidade foi a conta root ter senha vazia, ou seja, não ter senha, tornando o acesso administrativo irrestrito a todos os bancos de dados.
     
     * A flag `--script-args="unpwdb.timelimit=10s"` limita a 10s o tempo máximo que um script de força bruta leve para testar as combinações de usuário e senha. No caso PostgreSQL, o script usado para testar combinações básicas de usuário e senha é o `pgsql-brute`. O principal resultado dessa etapa foi a descoberta da versão legada do banco de dados.
     
-4.5 - Aplicação Web e Middleware 
-4.6 - Serviços Auxiliares e Específicos
-5- Verificação de vulnerabilidades Conhecidas
+4.5- Aplicação Web e Middleware 
+ - Etapa dedicada à enumeração de serviços web e de middleware como HTTP, na porta`80`, e Tomcat, na porta `8009`.
+ 
+ - Comando: `sudo nmap -sS -sV -n -p 80,8009 --script="http-enum,http-title,http-methods,ajp-methods" <IP>`
+ - Print: [Aplicação Web e Middleware](images/aplicacao-web-e-middleware.png)
+ - Explicação: os scripts usados significam:
+    * `http-title` é usado para capturar o título da página;
+    * `http-methods` verifica quais verbos HTTP são aceitos pelo servidor;
+    * `http-enum` realiza requisições baseadas em dicionário de caminhos conhecidos a fim de descobrir pastas, arquivos de configuração e aplicações instaladas.
+    * `ajp-methods` verifica como o servidor de aplicação `Java` responde a requisições de métodos.
+    
+    * Na enumeração desta etapa, as principais vulnerabilidades encontradas foram a exposição de arquivos de diagnóstico (`/phpinfo.php`), interface administrativa `/phpMyAdmin/`, listagem de diretórios habilitada (`/doc/`, `/icons/`), versão exposta nos cabeçalhos (`ServerTokens`) e a porta `8009` acessível pela rede.
+ 
+4.6- Serviços Auxiliares e Específicos
+ - Etapa dedicada à enumeração de serviços auxiliares restantes para coletar versões exatas, nomes de host internos e regras básicas de acesso..
+ 
+ - Comando: `sudo nmap -sS -sV -n -p 25,53,1099,3639,6000,6667,6697 --script="smtp-enum-users,x11-access,irc-info" <IP>`
+ - Print: [Serviços Auxiliares e Específicos](images/servicos-auxiliares-e-especificos.png)
+ - Explicação: nesta subetapa, os scripts usados foram:
+    * `smtp-enum-users` foi usado contra a porta `25`, consultando o servidor de e-mail para identificar usuários válidos do sistema.
+    * `x11-access` verifica o servidor gráfico X11, na porta `6000`, com intuito de descobrir se é possível conexões remotas sem controle de acesso.
+    * `irc-info` coleta nome do servidor, versão do daemon e usuários conectados no servidor de chat IRC. As portas enumeradas foram `6667` e `6697`.
+    * Nas demais portas, a flag `-sV` foi suficiente para retornar informações do DNS, do registro Java RMI e do compilador distribuído `distccd v1`.
+    
+    * No uso contra o Metasploitable2, o script `smtp-enum-users` não conseguiu listar usuários, devido à configuração do servidor, que conseguiu bloquear a enumeração.
+    * Em suma, o principal resultado foi a identificação das versões `Postfix smtpd`, bloqueando enumeração de usuários via `RCPT`, `ISC BIND 9.4.2`, `GNU Classpath grmiregistry` (`Java RMI` exposto), `X11` com acesso negado e `UnrealIRCd 3.2.8.1`. Este último revelou hostnames internos do servidor.
+
+### Breve Análise
+ - Até a subetapa 4.6, foram mapeadas exposições de configuração (como NFS aberto para qualquer IP, compartilhamento SMB anônimo e MySQL com senha em branco) e identificadas versões exatas dos serviços ativos.
+ - Na próxima etapa, `Verificação de vulnerabilidades Conhecidas`, as versões serão submetidas a testes de assinaturas de vulnerabilidades conhecidas.
+
+5- Verificação de Vulnerabilidades Conhecidas
+ - Etapa com a finalidade de testar assinaturas de vulnerabilidades das versões identificadas nas etapas anteriores.
+ 
+ - Comando: `sudo nmap -sS -sV -n -p 21,80,139,445,3632,6667,8009 --script="vuln" <IP>`
+ - Print: [Verificação de Vulnerabilidades Conhecidas](images/verificacao-de-vulnerabilidades-conhecidas.png)
+ (Apenas foi colocado um print como amostra do uso do comando - focando no ambiente de aprendizagem, a que se destina esse trabalho -, devido à extensão do resultado obtido pelo comando nmap.)
+ 
+ - Explicação: `vuln` engloba uma categoria do `Nmap Scripting Engine (NSE)`, isso significa que, ao usá-lo em conjunto a flag `-sV`, o `Nmap`seleciona e executa automaticamente todos os scripts individuais de vulnerabilidade compatíveis com cada serviço identificado (`ftp-vsftpd-backdoor` na porta 21, `distcc-cve2004-2687` na porta 3632 e `irc-unrealircd-backdoor` na porta 6667).
+     * Na porta `21 (vsftpd 2.3.4)`, retorna uma vulnerabilidade (`CVE-2011-2523`). O script `ftp-vsftpd-backdoor` confirmou a presença de um backdoor no binário do servidor FTP. Ao enviar uma sequência específica no nome de usuário (`:)`), o serviço abre um shell administrativo remoto (`uid=0(root)`), comprometendo integralmente o sistema sem necessidade de credenciais.
+     * Na porta `3632 (distccd v1)`, é encontrada a vulnerabilidade `CVE-2004-2687`. O script `distcc-cve2004-2687` comprovou que o serviço de compilação distribuída está exposto na rede sem autenticação ou restrição de IP, permitindo a execução arbitrária de comandos remotos sob o contexto do usuário daemon (`uid=1`).
+     * Na porta `6667 (UnrealIRCd 3.2.8.1)`, foi encontrado Trojan/Backdoor (`CVE-2010-2075`). O script `irc-unrealircd-backdoor` detectou a assinatura da versão adulterada (trojaned version) do daemon IRC, que executa comandos arbitrários enviados pela rede.
+     * Na porta `80 (Apache httpd 2.2.8)`, a vulnerabilidade é a negação de serviços e configurações inseguras. 
+       - `http-slowloris-check (CVE-2007-6750)` indica suscetibilidade provável (LIKELY VULNERABLE) a ataques de negação de serviço por exaustão de conexões HTTP parciais.
+       - `http-trace` retorna que o método TRACE está habilitado, o que facilita ataques de Cross-Site Tracing (XST) para captura de cabeçalhos sensíveis.
+     * Os scripts padrão do Nmap `(ms10-054, ms10-061)` testam falhas específicas do Windows Server. A vulnerabilidade crítica do `Samba 3.0.20-Debian (CVE-2007-2447 — execução remota via Username Map Script)` não possui checagem não-intrusiva ativa nesse conjunto padrão, sendo identificada justamente pela correlação exata de versão realizada na Etapa 4.2. 
+
+### Fragilidades e Soluções
+A partir da conclusão das etapas de descoberta, enumeração (Etapa 4) e verificação de falhas conhecidas (Etapa 5), observou-se que as vulnerabilidades são compostas tanto por falhas de configuração e exposição de serviços quanto por softwares legados contendo vulnerabilidades críticas. A tabela abaixo sintetiza as fragilidades identificadas por nível de risco e as respectivas ações corretivas:
+<br>
+
+| Criticidade | Porta / Serviço | Fragilidade Identificada | Solução / Mitigação Recomendada |
+| :--- | :--- | :--- | :--- |
+| **Crítica** | `21/tcp` (`vsftpd 2.3.4`) | Presença de *backdoor* remoto com privilégio `root` (**CVE-2011-2523**) e acesso anônimo (`ftp-anon`) habilitado em protocolo sem criptografia. | Substituir imediatamente por versão oficial atualizada, desabilitar o acesso anônimo (`anonymous_enable=NO`) e migrar transferências de arquivos para **SFTP**. |
+| **Crítica** | `1524/tcp` (`ingreslock`) e `23/512/513/514` | Exposição direta de shell administrativo sem autenticação (`1524`) e serviços legados de acesso remoto em texto claro (`Telnet`, `rlogin`, `rsh`, `rexec`). | Desativar e remover completamente todos os serviços legados (`inetd`/`xinetd`), encerrar o processo da porta `1524` e utilizar exclusivamente **SSH** para administração remota. |
+| **Crítica** | `111/2049` (`NFS`) | Exportação irrestrita de todo o diretório raiz (`/`) para qualquer endereço IP da rede (`*`). | Restringir o arquivo `/etc/exports` apenas a subdiretórios estritamente necessários, limitar o acesso a endereços IP específicos e ativar a diretiva `root_squash`. |
+| **Crítica** | `3632/tcp` (`distccd v1`) | Execução arbitrária de comandos remotos sem autenticação no serviço de compilação distribuída (**CVE-2004-2687**). | Desativar o serviço `distccd` caso não seja indispensável; se necessário, restringir sua escuta a interfaces internas e aplicar listas de controle de acesso (`--allow`). |
+| **Crítica** | `6667/6697` (`UnrealIRCd 3.2.8.1`) | Binário adulterado (*trojaned version*) contendo *backdoor* para execução remota de comandos (**CVE-2010-2075**). | Desativar o serviço IRC caso não faça parte do escopo operacional do servidor ou reinstalar a partir de fonte íntegra e atualizada com verificação de hash. |
+| **Crítica** | `3306/tcp` (`MySQL 5.0.51a`) | Conta administrativa `root` acessível remotamente pela rede com **senha em branco** e sem exigência de SSL/TLS. | Vincular o banco apenas à interface local (`bind-address = 127.0.0.1`), definir senha forte para o usuário `root`, remover contas anônimas e exigir conexões criptografadas. |
+| **Alta** | `139/445` (`Samba 3.0.20-Debian`) | Compartilhamentos expostos com permissão de leitura/escrita anônima, enumeração de usuários habilitada e versão vulnerável a execução remota (**CVE-2007-2447**). | Atualizar o Samba para versão suportada, bloquear sessões anônimas (`restrict anonymous = 2`), exigir autenticação nos compartilhamentos e filtrar portas SMB no firewall. |
+| **Alta** | `8009/tcp` (`Apache JServ / AJP13`) | Conector binário AJP exposto diretamente na rede externa sem autenticação nativa. | Restringir o conector AJP apenas ao endereço local (`127.0.0.1`), bloquear a porta `8009` no firewall externo e configurar autenticação por segredo (`secret`) com o proxy reverso. |
+| **Média** | `80/tcp` (`Apache 2.2.8`) | Exposição de `/phpinfo.php` e `/phpMyAdmin/`, listagem de diretórios (`/doc/`, `/icons/`), método `TRACE` ativo (risco de XST) e suscetibilidade a *Slowloris* (**CVE-2007-6750**). | Atualizar o servidor web, remover arquivos de diagnóstico (`phpinfo.php`), restringir `/phpMyAdmin/` por IP/VPN, desabilitar listagem (`Options -Indexes`), desativar `TraceEnable Off` e configurar *timeouts* de requisição. |
+| **Média** | `22/tcp` (`OpenSSH 4.7p1`) e `5900/tcp` (`VNC 3.3`) | SSH permitindo autenticação por senha e serviço VNC/RFB exposto na rede sem criptografia nativa. | Desativar `PasswordAuthentication` no SSH (permitindo apenas chaves assimétricas `publickey`), atualizar o OpenSSH e encapsular o tráfego VNC exclusivamente dentro de túnel SSH ou VPN. |
+| **Baixa** | `53/tcp` (`BIND 9.4.2`), `5432/tcp` (`PostgreSQL 8.3`) e `1099/tcp` (`Java RMI`) | Softwares desatualizados e serviço de registro Java RMI acessível externamente. | Atualizar os serviços para versões suportadas, vincular o PostgreSQL a `127.0.0.1` e desativar ou isolar o `grmiregistry` (`1099`) da rede externa. |
 
 ### Medusa
 ## Arquivos Adicionais
