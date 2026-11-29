@@ -16,78 +16,78 @@ Implementar, documentar e compartilhar um projeto prático utilizando Kali Linux
 
 ### Nmap
 
-1- Descoberta de Host
+**1- Descoberta de Host**
  
- - Comando: `sudo nmap -sn -n <IP>`
- - Print: [Descoberta de Host](images/descoberta-de-host.png)
- - Explicação: a flag `-sn` é usada para que o `nmap` verifique se o servidor está ativo, retornando a mensagem "Host is up" em caso positivo.
+ - <u>Comando</u>: `sudo nmap -sn -n <IP>`
+ - <u>Print</u>: [Descoberta de Host](images/descoberta-de-host.png)
+ - <u>Explicação</u>: a flag `-sn` é usada para que o `nmap` verifique se o servidor está ativo, retornando a mensagem "Host is up" em caso positivo.
 A flag `-n` é usada para impedir a resolução de DNS.
 
-2- Descoberta de Portas Abertas e Inferência de Firewall
+**2- Descoberta de Portas Abertas e Inferência de Firewall**
 
- - Comando: `sudo nmap -vv -sS --reason <IP>`
- - Print: [Portas Abertas 1](images/identificando-portas-abertas-1.png) / [Portas Abertas 2](images/identificando-portas-abertas-2.png) 
- - Explicação: a flag `-vv` é usado para verbosidade, ou seja, gerar um nível maior de informação em tempo real; a flag `--reason` adiciona a coluna `REASON`, que traz as razões pelas quais o `nmap` classificou a porta de uma determinada maneira; quanto à flag `-sS`, ela verifica se há alguma porta aberta no IP alvo, informando se há algum firewall filtrando as portas. 
+ - <u>Comando</u>: `sudo nmap -vv -sS --reason <IP>`
+ - <u>Print</u>: [Portas Abertas 1](images/identificando-portas-abertas-1.png) / [Portas Abertas 2](images/identificando-portas-abertas-2.png) 
+ - <u>Explicação</u>: a flag `-vv` é usado para verbosidade, ou seja, gerar um nível maior de informação em tempo real; a flag `--reason` adiciona a coluna `REASON`, que traz as razões pelas quais o `nmap` classificou a porta de uma determinada maneira; quanto à flag `-sS`, ela verifica se há alguma porta aberta no IP alvo, informando se há algum firewall filtrando as portas. 
  
-3- Identificação de Serviços e Versões
+**3- Identificação de Serviços e Versões**
 
- - Comando 1: `sudo nmap -O <IP>`
- - Comando 2: `sudo nmap -sV -sC <IP>`
- - Comando 3: `sudo nmap -A <IP>`
- - Print: [Identificação de SO](images/identificacao-do-SO-alvo.png) / [Identificação de Serviços 1](images/identificacao-servicos-1.png) / [Identificação de Serviços 2](images/identificacao-servicos-2.png) / [Identificação de Serviços 3](images/identificacao-servicos-3.png)
- - Explicação: a flag `-O` é usada para identificar o Sistema Operacional do IP alvo. Quanto à flag `-sV`, ela é usada para para identificar programa - e sua versão - rodado na porta; a flag `sC` é usada para executar scripts padrões a fim de coletar dados de configuração do programa que roda nas portas; a flag `-A` funciona unindo as funções de `-sC`, `-sV` e `-O`.
+ - <u>Comando 1</u>: `sudo nmap -O <IP>`
+ - <u>Comando 2</u>: `sudo nmap -sV -sC <IP>`
+ - <u>Comando 3</u>: `sudo nmap -A <IP>`
+ - <u>Print</u>: [Identificação de SO](images/identificacao-do-SO-alvo.png) / [Identificação de Serviços 1](images/identificacao-servicos-1.png) / [Identificação de Serviços 2](images/identificacao-servicos-2.png) / [Identificação de Serviços 3](images/identificacao-servicos-3.png)
+ - <u>Explicação</u>: a flag `-O` é usada para identificar o Sistema Operacional do IP alvo. Quanto à flag `-sV`, ela é usada para para identificar programa - e sua versão - rodado na porta; a flag `sC` é usada para executar scripts padrões a fim de coletar dados de configuração do programa que roda nas portas; a flag `-A` funciona unindo as funções de `-sC`, `-sV` e `-O`.
  
-4- Enumeração de Configuração e Autenticação
+**4- Enumeração de Configuração e Autenticação** <br>
  - Após as etapas anteriores, que, dentre outras informações, retornaram as portas abertas, algumas dessas portas foram divididas em grupos por semelhança de função ou de fragilidade.
  - As subetapas são: 4.1- Serviços Legados de Acesso Remoto e Shells Diretos; 4.2- Compartilhamento de Arquivos e Redes; 4.3- Serviços de Autenticação Padrão; 4.4- Bancos de Dados Expostos na Rede; 4.5- Aplicação Web e Middleware; 4.6- Serviços Auxiliares e Específicos.
  
-4.1- Serviços Legados de Acesso Remoto e Shells Diretos
+**4.1- Serviços Legados de Acesso Remoto e Shells Diretos** <br>
  - Esta subetapa trata de analisar portas que tendem a conceder acesso direto ou que se baseiam em host sem criptografia.
  - Por se tratar de possíveis portas abertas para serviços com acesso direto e/ou legados, as portas aqui tratadas são: 23, 512, 513, 514, 1524.
  
- - Comando: `sudo nmap -sS -sV -sC -n -p 23,512,513,514,1524 <IP>`
- - Print: [Serviços Legados e Shells Diretos](images/servicos-legados-e-shells-diretos.png) 
- - Explicação: o comando `sudo nmap -sS -sV -sC -n -p <portas> <IP>`varreu e aplicou scripts padrão de enumeração, através da flag -sC, além de retornar informações já citadas anteriormente, através das flags `sS`e `-sV`. As portas discriminadas após a flag `-p` são conhecidas por rodar serviços legados de acesso remoto que expõem fragilidades como: tráfego de credenciais sem criptografia, autenticação baseada apenas em confiança de host, vulnerabilidade a ataques de brute force e exposição direta de shell administrativo sem autenticação.
+ - <u>Comando</u>: **sudo nmap -sS -sV -sC -n -p 23,512,513,514,1524 <IP>**
+ - <u>Print</u>: [Serviços Legados e Shells Diretos](images/servicos-legados-e-shells-diretos.png) 
+ - <u>Explicação</u>: o comando `sudo nmap -sS -sV -sC -n -p <portas> <IP>`varreu e aplicou scripts padrão de enumeração, através da flag -sC, além de retornar informações já citadas anteriormente, através das flags `sS`e `-sV`. As portas discriminadas após a flag `-p` são conhecidas por rodar serviços legados de acesso remoto que expõem fragilidades como: tráfego de credenciais sem criptografia, autenticação baseada apenas em confiança de host, vulnerabilidade a ataques de brute force e exposição direta de shell administrativo sem autenticação.
 
-4.2- Compartilhamento de Arquivos e Redes 
+**4.2- Compartilhamento de Arquivos e Redes** <br>
  - Nesta subetapa, serão enumerados os serviços de compartilhamento de arquivos e chamadas remotas (como NFS e Samba) nas portas já identificadas. O objetivo é verificar pastas da rede expostas sem autenticação, além de listas de usuários do S.O.
  
- - Comando: `sudo nmap -sS -sV -n -p 111,139,445,2049 --script="smb-enum-shares,smb-enum-users,nfs-showmount,rpcinfo" <IP>`
- - Print: [Compartilhamento de Arquivos e Redes 1](images/compartilhamento-de-arquivos-e-redes-1.png) / [Compartilhamento de Arquivos e Redes 2](images/compartilhamento-de-arquivos-e-redes-2.png) 
- - Explicação: cada um dos cripts usados (`--script=SCRIPTS`) interage com serviços rodando em portas específicas (`-p <PORTS>`).
+ - <u>Comando</u>: **sudo nmap -sS -sV -n -p 111,139,445,2049 --script="smb-enum-shares,smb-enum-users,nfs-showmount,rpcinfo" <IP>**
+ - <u>Print</u>: [Compartilhamento de Arquivos e Redes 1](images/compartilhamento-de-arquivos-e-redes-1.png) / [Compartilhamento de Arquivos e Redes 2](images/compartilhamento-de-arquivos-e-redes-2.png) 
+ - <u>Explicação</u>: cada um dos cripts usados (`--script=SCRIPTS`) interage com serviços rodando em portas específicas (`-p <PORTS>`).
     * Com o script `rpcinfo`, consulta-se o serviço `rpcbind` na porta 11 para descobrir em quais portas estão rodando os serviços RPC.
     * Após a descoberta dessas portas, o script `nfs-showmount` simula o comando `showmount -e` do Linux, objetivando o retorno da tabela do arquivo `/etc/exports`. No caso do Metasploitable2, a principal vulnerabilidade encontrada foi a exportação total do diretório raiz (`/`) para qualquer endereço IP (`*`).
     * Com o script `smb-enum-shares`, visamos listar todas as pastas compartilhadas na rede via SMB/Samba e verificar as permissões de leitura e escrita (`READ/WRITE`) para usuários anônimos.
     * Por fim, com o script `smb-enum-users`, busca-se extrair a lista de contas reais cadastradas no sistema operacional alvo.
 
-4.3- Serviços de Autenticação Padrão 
+**4.3- Serviços de Autenticação Padrão** <br>
  - Etapa dedicada à enumeração de serviços de autenticação padrão disponíveis no IP alvo.
  
- - Comando: `sudo nmap -sS -sV -n -p 21,22,2121,5900 --script="ftp-anon,ssh-auth-methods,vnc-info" <IP>`
- - Print: [Serviços de Autenticação Padrão](images/servicos-de-autenticacao-padrao.png)
- - Explicação: portas dedicadas à autenticação podem trazer vulnerabilidades se não forem bem configuradas. Uma vez identificadas as portas em etapas anteriores, foram usados scripts para a etapa de enumeração. Os scripts são:
+ - <u>Comando</u>: **sudo nmap -sS -sV -n -p 21,22,2121,5900 --script="ftp-anon,ssh-auth-methods,vnc-info" <IP>**
+ - <u>Print</u>: [Serviços de Autenticação Padrão](images/servicos-de-autenticacao-padrao.png)
+ - <u>Explicação</u>: portas dedicadas à autenticação podem trazer vulnerabilidades se não forem bem configuradas. Uma vez identificadas as portas em etapas anteriores, foram usados scripts para a etapa de enumeração. Os scripts são:
     * `ftp-anon`: testa o servidor `FTP`, que, por padrão, roda na porta `21` e, alternativamente, na porta `2121`, para conexões com conta pública padrão anônima e endereço de e-mail genérico. Se o servidor responder com sucesso, o script confirma o acesso anônimo e tenta listar os arquivos visíveis na pasta raiz.
     * `ssh-auth-methods`: tenta identificar, na porta `22`, onde roda `SSH` por padrão, os mecanismos de login aceitos. O script envia uma requisição de autenticação com um método `none` para um usuário de teste e o servidor retorna com uma mensagem de falha, listando os métodos suportados (`publickey`, `password`, `keyboard-interactive`).
     * `vnc-info`: inspeciona a porta `5900`, responsável por rodar o serviço `VNC` (baseado no protocolo `RFB`), permitindo descobrir se o VNC está aberto sem senha ou se usa autenticação simples por senha.
     
-4.4- Bancos de Dados Expostos na Rede 
+**4.4- Bancos de Dados Expostos na Rede** <br>
  - Etapa dedicada à enumeração de bancos dedados expostos na rede.
  
- - Comando: `sudo nmap -sS -sV -n -p 3306,5432 --script="mysql-empty-password,mysql-info,pgsql-brute" --script-args="unpwdb.timelimit=10s" <IP>`
- - Print: [Bancos de Dados Expostos na Rede ](images/bancos-de-dados-expostos-na-rede.png)
- - Explicação: quando Bancos de Dados não estão configurados corretamente, eles ficam expostos em portas como `3306`, para o MySQL, e `5432`, para o PostgreSQL. 
+ - <u>Comando</u>: **sudo nmap -sS -sV -n -p 3306,5432 --script="mysql-empty-password,mysql-info,pgsql-brute" --script-args="unpwdb.timelimit=10s" <IP>**
+ - <u>Print</u>: [Bancos de Dados Expostos na Rede ](images/bancos-de-dados-expostos-na-rede.png)
+ - <u>Explicação</u>: quando Bancos de Dados não estão configurados corretamente, eles ficam expostos em portas como `3306`, para o MySQL, e `5432`, para o PostgreSQL. 
     * Uma vez confirmada a exposição, podemos tentar a conexão usando o script `mysql-info`, na porta `3306`, a fim de conseguir informações como: versão, protocolo, se o servidor exige e/ou suporta conexão SSL/TLS etc.
     * Com o script `mysql-empty-password`, verifica-se a possibilidade de conexão remota sem senha via usuário root ou usuário anônimo.
     * No caso do MySQL, a principal vulnerabilidade foi a conta root ter senha vazia, ou seja, não ter senha, tornando o acesso administrativo irrestrito a todos os bancos de dados.
     
     * A flag `--script-args="unpwdb.timelimit=10s"` limita a 10s o tempo máximo que um script de força bruta leve para testar as combinações de usuário e senha. No caso PostgreSQL, o script usado para testar combinações básicas de usuário e senha é o `pgsql-brute`. O principal resultado dessa etapa foi a descoberta da versão legada do banco de dados.
     
-4.5- Aplicação Web e Middleware 
+**4.5- Aplicação Web e Middleware** <br>
  - Etapa dedicada à enumeração de serviços web e de middleware como HTTP, na porta`80`, e Tomcat, na porta `8009`.
  
- - Comando: `sudo nmap -sS -sV -n -p 80,8009 --script="http-enum,http-title,http-methods,ajp-methods" <IP>`
- - Print: [Aplicação Web e Middleware](images/aplicacao-web-e-middleware.png)
- - Explicação: os scripts usados significam:
+ - <u>Comando</u>: **sudo nmap -sS -sV -n -p 80,8009 --script="http-enum,http-title,http-methods,ajp-methods" <IP>**
+ - <u>Print</u>: [Aplicação Web e Middleware](images/aplicacao-web-e-middleware.png)
+ - <u>Explicação</u>: os scripts usados significam:
     * `http-title` é usado para capturar o título da página;
     * `http-methods` verifica quais verbos HTTP são aceitos pelo servidor;
     * `http-enum` realiza requisições baseadas em dicionário de caminhos conhecidos a fim de descobrir pastas, arquivos de configuração e aplicações instaladas.
@@ -95,12 +95,12 @@ A flag `-n` é usada para impedir a resolução de DNS.
     
     * Na enumeração desta etapa, as principais vulnerabilidades encontradas foram a exposição de arquivos de diagnóstico (`/phpinfo.php`), interface administrativa `/phpMyAdmin/`, listagem de diretórios habilitada (`/doc/`, `/icons/`), versão exposta nos cabeçalhos (`ServerTokens`) e a porta `8009` acessível pela rede.
  
-4.6- Serviços Auxiliares e Específicos
+**4.6- Serviços Auxiliares e Específicos** <br>
  - Etapa dedicada à enumeração de serviços auxiliares restantes para coletar versões exatas, nomes de host internos e regras básicas de acesso..
  
- - Comando: `sudo nmap -sS -sV -n -p 25,53,1099,3639,6000,6667,6697 --script="smtp-enum-users,x11-access,irc-info" <IP>`
- - Print: [Serviços Auxiliares e Específicos](images/servicos-auxiliares-e-especificos.png)
- - Explicação: nesta subetapa, os scripts usados foram:
+ - <u>Comando</u>: **sudo nmap -sS -sV -n -p 25,53,1099,3639,6000,6667,6697 --script="smtp-enum-users,x11-access,irc-info" <IP>**
+ - <u>Print</u>: [Serviços Auxiliares e Específicos](images/servicos-auxiliares-e-especificos.png)
+ - <u>Explicação</u>: nesta subetapa, os scripts usados foram:
     * `smtp-enum-users` foi usado contra a porta `25`, consultando o servidor de e-mail para identificar usuários válidos do sistema.
     * `x11-access` verifica o servidor gráfico X11, na porta `6000`, com intuito de descobrir se é possível conexões remotas sem controle de acesso.
     * `irc-info` coleta nome do servidor, versão do daemon e usuários conectados no servidor de chat IRC. As portas enumeradas foram `6667` e `6697`.
@@ -113,14 +113,14 @@ A flag `-n` é usada para impedir a resolução de DNS.
  - Até a subetapa 4.6, foram mapeadas exposições de configuração (como NFS aberto para qualquer IP, compartilhamento SMB anônimo e MySQL com senha em branco) e identificadas versões exatas dos serviços ativos.
  - Na próxima etapa, `Verificação de vulnerabilidades Conhecidas`, as versões serão submetidas a testes de assinaturas de vulnerabilidades conhecidas.
 
-5- Verificação de Vulnerabilidades Conhecidas
+**5- Verificação de Vulnerabilidades Conhecidas** <br>
  - Etapa com a finalidade de testar assinaturas de vulnerabilidades das versões identificadas nas etapas anteriores.
  
- - Comando: `sudo nmap -sS -sV -n -p 21,80,139,445,3632,6667,8009 --script="vuln" <IP>`
- - Print: [Verificação de Vulnerabilidades Conhecidas](images/verificacao-de-vulnerabilidades-conhecidas.png)
+ - <u>Comando</u>: **sudo nmap -sS -sV -n -p 21,80,139,445,3632,6667,8009 --script="vuln" <IP>**
+ - <u>Print</u>: [Verificação de Vulnerabilidades Conhecidas](images/verificacao-de-vulnerabilidades-conhecidas.png)
  (Apenas foi colocado um print como amostra do uso do comando - focando no ambiente de aprendizagem, a que se destina esse trabalho -, devido à extensão do resultado obtido pelo comando nmap.)
  
- - Explicação: `vuln` engloba uma categoria do `Nmap Scripting Engine (NSE)`, isso significa que, ao usá-lo em conjunto a flag `-sV`, o `Nmap`seleciona e executa automaticamente todos os scripts individuais de vulnerabilidade compatíveis com cada serviço identificado (`ftp-vsftpd-backdoor` na porta 21, `distcc-cve2004-2687` na porta 3632 e `irc-unrealircd-backdoor` na porta 6667).
+ - <u>Explicação</u>: `vuln` engloba uma categoria do `Nmap Scripting Engine (NSE)`, isso significa que, ao usá-lo em conjunto a flag `-sV`, o `Nmap`seleciona e executa automaticamente todos os scripts individuais de vulnerabilidade compatíveis com cada serviço identificado (`ftp-vsftpd-backdoor` na porta 21, `distcc-cve2004-2687` na porta 3632 e `irc-unrealircd-backdoor` na porta 6667).
      * Na porta `21 (vsftpd 2.3.4)`, retorna uma vulnerabilidade (`CVE-2011-2523`). O script `ftp-vsftpd-backdoor` confirmou a presença de um backdoor no binário do servidor FTP. Ao enviar uma sequência específica no nome de usuário (`:)`), o serviço abre um shell administrativo remoto (`uid=0(root)`), comprometendo integralmente o sistema sem necessidade de credenciais.
      * Na porta `3632 (distccd v1)`, é encontrada a vulnerabilidade `CVE-2004-2687`. O script `distcc-cve2004-2687` comprovou que o serviço de compilação distribuída está exposto na rede sem autenticação ou restrição de IP, permitindo a execução arbitrária de comandos remotos sob o contexto do usuário daemon (`uid=1`).
      * Na porta `6667 (UnrealIRCd 3.2.8.1)`, foi encontrado Trojan/Backdoor (`CVE-2010-2075`). O script `irc-unrealircd-backdoor` detectou a assinatura da versão adulterada (trojaned version) do daemon IRC, que executa comandos arbitrários enviados pela rede.
@@ -147,5 +147,29 @@ A partir da conclusão das etapas de descoberta, enumeração (Etapa 4) e verifi
 | **Média** | `22/tcp` (`OpenSSH 4.7p1`) e `5900/tcp` (`VNC 3.3`) | SSH permitindo autenticação por senha e serviço VNC/RFB exposto na rede sem criptografia nativa. | Desativar `PasswordAuthentication` no SSH (permitindo apenas chaves assimétricas `publickey`), atualizar o OpenSSH e encapsular o tráfego VNC exclusivamente dentro de túnel SSH ou VPN. |
 | **Baixa** | `53/tcp` (`BIND 9.4.2`), `5432/tcp` (`PostgreSQL 8.3`) e `1099/tcp` (`Java RMI`) | Softwares desatualizados e serviço de registro Java RMI acessível externamente. | Atualizar os serviços para versões suportadas, vincular o PostgreSQL a `127.0.0.1` e desativar ou isolar o `grmiregistry` (`1099`) da rede externa. |
 
+## Medusa x Patator
+ * Apesar de ambos terem a capacidade de realizar auditorias automatizadas de credenciais em serviços de rede, o **Patator** permite personalizar a variação de parâmetros e filtrar respostas por código `HTTP`, tamanho da resposta e palavras-chave no retorno. Com essa ferramenta, para alternar entre `brute force` e `password spraying`, basta alterar a ordem dos parâmetros.<br>
+ Ainda sobre o **Patator**, cabe dizer que foi escrito em Python, com arquitetura modular e flexível, embora apresente maior consumo de recursos e menor velocidade de execução bruta em comparação ao **Medusa**.
+ * O **Medusa** suporta, assim como o **Patator**, tanto `brute force` quanto `password spraying`, além de ser uma ferramenta clássica para testes automatizados de credenciais contra serviços ativos na rede. Sua principal característica é o alto paralelismo baseado em *threads* por meio de módulos compilados em C, o que reduz a sobrecarga de processamento e o torna mais rápido.
+ * Baseado na diferença entre eles, as portas foram separadas para atendender às características de cada um das ferramentas (Medusa e Patator).
+
 ### Medusa
-## Arquivos Adicionais
+ * Para as portas conhecidas por expor serviços de autenticação mais clássicos, como SSH, Telnet, FTP e SMB/Samba, foi escolhido o **Medusa**, devido ao seu desempenho. 
+
+ - <u>Comando</u>: **sudo medusa -h 192.168.100.170 -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -M ssh -t 4**
+ - <u>Print</u>: [Medusa - Wordlists Externas](images/medusa-wordlists-externas.png) / [Medusa - Custom Wordlists](images/medusa-wordlists-custom.png)
+ - <u>Explicação</u>: as flags usadas nessa etapa foram:
+    * `-h`: para declaração de IP ou hostnames alvos.
+    * `-U`: para uso de wordlist referente ao campo `usernames`.
+    * `-P`: para uso de wordlist referente ao campo `password`.
+    * `-M`: declaração do módulo a ser executado. Nesse caso, foi usado o módulo `ssh`.
+    * `-t`: indica o número de logins a serem testas simultaneamente.
+    
+    * Ao encontrar o username e a password corretos, Medusa retorna a mensagem `ACCOUNT FOUND`, com as informações contidas em `User`e em `Password`.
+ 
+### Patator
+ * Para lidar com serviços (MySQL, PostgreSQL e VNC) que exigem mais controle sobre parâmetros de conexão e handshake, foi escolhido o **Patator**.
+
+## Arquivos Adicionais e Links Úteis
+ - https://github.com/danielmiessler/SecLists / sudo apt update && sudo apt install seclists
+ 
