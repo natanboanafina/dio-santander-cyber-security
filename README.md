@@ -155,18 +155,31 @@ A partir da conclusão das etapas de descoberta, enumeração (Etapa 4) e verifi
 
 ### Medusa
  * Para as portas conhecidas por expor serviços de autenticação mais clássicos, como SSH, Telnet, FTP e SMB/Samba, foi escolhido o **Medusa**, devido ao seu desempenho. 
-
- - <u>Comando</u>: **sudo medusa -h 192.168.100.170 -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -M ssh -t 4**
- - <u>Print</u>: [Medusa - Wordlists Externas](images/medusa-wordlists-externas.png) / [Medusa - Custom Wordlists](images/medusa-wordlists-custom.png)
+ 
+ * **Comando Geral**:
+ - <u>Comando</u>: **sudo medusa -h <IP> -U <users-wordlist.txt> -P <password-wordlist.txt> -M <mod> -t 4**
  - <u>Explicação</u>: as flags usadas nessa etapa foram:
     * `-h`: para declaração de IP ou hostnames alvos.
     * `-U`: para uso de wordlist referente ao campo `usernames`.
     * `-P`: para uso de wordlist referente ao campo `password`.
-    * `-M`: declaração do módulo a ser executado. Nesse caso, foi usado o módulo `ssh`.
+    * `-M`: declaração do módulo a ser executado.
     * `-t`: indica o número de logins a serem testas simultaneamente.
-    
     * Ao encontrar o username e a password corretos, Medusa retorna a mensagem `ACCOUNT FOUND`, com as informações contidas em `User`e em `Password`.
+
+ * **Porta 22 - SSH**: 
+ - <u>Comando</u>: **sudo medusa -h 192.168.100.170 -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -M ssh -t 4**
+ - <u>Print</u>: [Medusa - Wordlist Externa](images/medusa-wordlist-externa.png) / [Medusa - Custom Wordlist](images/medusa-wordlist-custom.png)
+ - <u>Explicação</u>: as flags usadas nessa etapa foram:
+    * `-M`: declaração do módulo de `ssh` selecionado.
  
+ * **Porta 23 - Telnet**: 
+ - <u>Comando</u>: **sudo medusa -h 192.168.100.170 -n 23 -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -M telnet -t 4**
+ - <u>Print</u>: [Medusa - Erro](images/erro-medusa-telnet.png) / [Hydra - Erro 1](images/hydra-telnet-erro-1.png)
+ - <u>Explicação</u>: ao usar Medusa para brute force na porta `23 - Telnet`, uma mensagem de erro foi identificada (`ERROR: [telnet.mod] Failed to identify logon prompt.`). O módulo `telnet.mod` foi incapaz de identificar o prompt de login, logo não foi possível testar username e password no campo correto. Inclusive, ao usar **Hydra** contra a porta 23, por padrão é enviado um Warning (`[WARNING] telnet is by its nature unreliable to analyze, if possible better choose FTP, SSH, etc.`).
+    * Com **Medusa**, a explicação encontrada foi que o banner e a arte ASCII costumam quebrar o seu funcionamento. Por ser uma ferramenta de `brute force`, ela depende de leitura previsível de prompts e respostas de rede para automatizar tentativas de login, retornando erros caso um texto inesperado seja encontrado antes ou durante a autenticação.
+    * Foi tentado o uso da ferramenta **Hydra**, mas o Metasploitable2 reproduz um ambiente legado e um servidor `Telnet` tão antigo que reproduz a realidade de um serviço frágil sob concorrência ([Erro](images/hydra-telnet-erro-1.png)). <br>
+    Foi tentado baixar o paralelismo, mas mesmo assim o sistema não aguentou. [Erro com Paralelismo Baixo](images/hydra-paralelismo-baixo.png)
+     
 ### Patator
  * Para lidar com serviços (MySQL, PostgreSQL e VNC) que exigem mais controle sobre parâmetros de conexão e handshake, foi escolhido o **Patator**.
 
