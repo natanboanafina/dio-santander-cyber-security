@@ -166,6 +166,11 @@ A partir da conclusão das etapas de descoberta, enumeração (Etapa 4) e verifi
     * `-t`: indica o número de logins a serem testas simultaneamente.
     * Ao encontrar o username e a password corretos, Medusa retorna a mensagem `ACCOUNT FOUND`, com as informações contidas em `User`e em `Password`.
 
+ * **Porta 21 - FTP**: 
+ - <u>Comando</u>: **sudo medusa -h 192.168.100.170 -n 21 -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -M ftp -t 4**
+ - <u>Print</u>: [Medusa FTP](images/medusa-ftp-sucesso.png)
+ - <u>Explicação<u/>: foi usado o módulo `ftp` nesta seção.
+    
  * **Porta 22 - SSH**: 
  - <u>Comando</u>: **sudo medusa -h 192.168.100.170 -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -M ssh -t 4**
  - <u>Print</u>: [Medusa - Wordlist Externa](images/medusa-wordlist-externa.png) / [Medusa - Custom Wordlist](images/medusa-wordlist-custom.png)
@@ -179,10 +184,77 @@ A partir da conclusão das etapas de descoberta, enumeração (Etapa 4) e verifi
     * Com **Medusa**, a explicação encontrada foi que o banner e a arte ASCII costumam quebrar o seu funcionamento. Por ser uma ferramenta de `brute force`, ela depende de leitura previsível de prompts e respostas de rede para automatizar tentativas de login, retornando erros caso um texto inesperado seja encontrado antes ou durante a autenticação.
     * Foi tentado o uso da ferramenta **Hydra**, mas o Metasploitable2 reproduz um ambiente legado e um servidor `Telnet` tão antigo que reproduz a realidade de um serviço frágil sob concorrência ([Erro](images/hydra-telnet-erro-1.png)). <br>
     Foi tentado baixar o paralelismo, mas mesmo assim o sistema não aguentou. [Erro com Paralelismo Baixo](images/hydra-paralelismo-baixo.png)
-     
+    * A mesma tentativa foi feita com **Ncrack** (`sudo ncrack -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -p 23 192.168.100.170 -T1 -d3`) e o retorno foi `nscok READ timeout!`, comprovando que ferramentas de brute force baseadas em reconhecimento de padrão de texto não são as para este caso.
+    
+    * Como solução, a ferramenta encontrada capaz de lidar com variações de banners e unir as etapas de brute force com o imediato acesso ao serviço testado foi a Metasploit. Apesar de seu funcionamento ser mais verboso (seu uso se assemelha aos banco de dados acessados via terminal) que Nmap, Medusa e demais ferramentas testadas anteriormente, o Metasploit conseguiu realizar o brute force contra a porta 23.
+    * O módulo usado (`scanner/telnet/telnet_login`) já vem com uma porta padrão configurada, que é justamente a 23, onde serviços Telnet costumavam rodar.
+    * Alguns prints do uso do Metasploit e explicação dos comandos:
+      
+      - [Acesso](images/metasploit-acesso.png) / [Código Completo](images/metasploit-execucao.png)
+      
+      - **msfconsole**: iniciar o Metasploit. 
+      - **use auxiliary/scanner/telnet/telnet_login** é utilizado o **use** com o nome do módulo escolhido.
+      - **set RHOSTS <IP>**: uma vez escolhido o módulo, é necessário especificar o IP. Para isso, usa-se o comando `set` com `RHOSTS` (Remote Hosts) e o IP alvo.
+      - **set USER_FILE <Arquivo>/ set PASS_FILE <Arquivo>**: ainda seguindo a lógica o uso de `set` para definir configurações, dessa vez são definidas as wordlists com usuários (`set USER_FILE`) e senhas (`set PASS_FILE`).
+      - **run**: uma vez que todas as configurações estejam feitas, basta usar o comando run para que o Metasploit execute as ações.
+      
+ * **Portas 139 e 445 - SMB/Samba**: 
+ - <u>Comando 1</u>: **smbclient -L //192.168.100.170/ -N**
+ - <u>Comando 2</u>: **enum4linux -a 192.168.100.170**
+ - <u>Comando 3</u>: **sudo medusa -h 192.168.100.170 -n 23 -U ~/custom-wordlists/users-wordlist.txt -P ~/custom-wordlists/password-wordlist.txt -M smbnt -t 4**
+ - <u>Print</u>: [Smbclient](images/smb-smbclient-resultado.png) / [Enum4linux 1](images/smb-enum4linux-1.png) / [Enum4linux 1](images/smb-enum4linux-2.png) / [Enum4linux 3](images/smb-enum4linux-3.png) / [Enum4linux 4](images/smb-enum4linux-4.png) / [Enum4linux 5](images/smb-enum4linux-5.png) / [Medusa SMB - Null Session](images/smb-medusa-null-session.png) / [Medusa SMB - Wordlists 1](images/smb-medusa-wordlists-1.png) / [Medusa SMB - Wordlists 2](images/smb-medusa-wordlists-2.png) / [Medusa SMB - Wordlists 3](images/smb-medusa-wordlists-3.png)
+ - <u>Explicação</u>: 
+    * No **Comando 1**, as flags significam: `-L` lista os recursos compartilhados disponíveis no servidor; `-N` é para tentar uma conexão sem senha, a fim de testar a vulnerabilidade `null session`.
+    * O **Comando 2** usa apenas a flag `-a`, que roda todos os testes de enumeração disponíveis de uma vez.
+    * O **Comando 3** foi usado para descobrir usuário e senha.
+    
+    * Ao rodar `enum4linux`, foi possível extrair informações como nomes de usuários, o que permitiu a criação de uma wordlist mais precisa para usar com Medusa. <br>
+    No campo password ([Enum4linux 5](images/smb-enum4linux-5.png)), ao pressionar Enter, foi possível o acesso a informações como **políticas de senha** (o sistema aceita qualquer senha, inclusive vazia, e não existe limite de tentativas erradas) e identificação de RID (identificador de contas).
+    
+    * Foram testadas duas realidades no Medusa: a primeira com usuário e senha vazios e, a segunda, com wordlists. <br>
+      Com campos de login vazios (null session), foi possível a autenticação, mas não o acesso a recursos administrativos (`ADMIN$`). ([Medusa - Null Session](images/smb-medusa-null-session.png)). <br>
+      Ao testar com wordlists, foi possível tanto a autenticação quanto o acesso a recursos com acesso administrativo pela conta `ADMIN$` (**ADMIN$ - Access Allowed**) [Medusa SMB - Wordlists 3](images/smb-medusa-wordlists-1.png). Nenhuma outra conta do sistema, incluindo root, postgres e mysql, foi comprometida com as senhas testadas.
+      
 ### Patator
  * Para lidar com serviços (MySQL, PostgreSQL e VNC) que exigem mais controle sobre parâmetros de conexão e handshake, foi escolhido o **Patator**.
+ * As portas analisadas foram `3306 (MySQL)`, `PostgreSQL (5432)` e `VNC (5900)`.
+ * Houve dificuldades para usar o Patator, haja vista que para lidar com um ambiente legado (Metasploitable2), era necessário usar versão mais antiga do Python. Na versão recente (`3.14`), estes [erros](images/patator-erro.png) ocorriam.
+ * Para contornar os erros, foi necessário instalar a versão 13 do Python, através do `pyenv`, para que fosse possível usar a ferramenta. 
 
+ * **Comando Geral**:
+ - <u>Comando</u>: **sudo patator <MOD> host=<IP> port=<PORT> user=FILE0 password=FILE1 0=<users-wordlist.txt> 1=<password-wordlist.txt>**
+ - <u>Explicação</u>: as flags usadas nessa etapa foram:
+    * `<MOD>` é a declaração do módulo usado.
+    * `host` recebe o endereço do IP.
+    * `port` se refere à porta analisada.
+    * `user` e `password` recebem, respectivamente, a lista ou declaração única de usuário e de senha.
+    * `FILEn` termo usado para reconhecer a declaração de lista posicionalmente. Este termo será substituído pelo valor declarado, ao final, em `0`, `1`, `2` etc.
+
+ * **Porta 3306 - MySQL**: 
+ - <u>Comando 1</u>: **patator mysql_login host=192.168.100.170 port=3306 user=root password=''**
+ - <u>Comando 2</u> **patator mysql_login host=192.168.100.170 port=3306 user=FILE0 password=FILE1 0=real-users.txt 1=password-wordlist.txt -x ignore:code=1**
+ - <u>Print</u>: [Patator MySQL - Senha Vazia](images/patator-mysql-senha-vazia.png)
+ - <u>Explicação<u/>: **-x ignore:code=1** serve para ocultar da saída do terminal todas as tentativas de login que falharam.
+    * Foram feitos dois testes contra a porta 3306 para identificar sua vulnerabilidade: um teste com campo vazio de senha e usuário root e um teste com wordlists sem campos vazios. O primeiro teste confirmou a possibilidade de conexão com o MySQL, via usuário root, com password vazia.
+
+ * **Porta 5432 - PostgreSQL**: 
+ - <u>Comando 1</u> **patator pgsql_login host=192.168.100.170 port=5432 user=postgres password=' ' -x ignore:code=1**
+ - <u>Comando 2</u>: **patator pgsql_login host=192.168.100.170 port=5432 user=postgres password=' '**
+ - <u>Comando 3</u>: **psql -h 192.168.100.170 -U postgres**
+ - <u>Print</u>: [Patator Postgre - Senha Vazia](images/patator-postgre-senha-vazia.png) / [Patator - Senha Encontrada](images/patator-postgres-senha-encontrada.png)
+ - <u>Explicação<u/>: as primeiras tentativas de conexão foram com a ausência de senha e espaço vazio. 
+    * No primeiro comando, não foi possível identificar o retorno, pois a flag **-x ignore:code=1** afetada o ocultava retornado. Ao removê-la (no segundo uso), foi possível entender que o PostgreSQL tentava efetuar o login mesmo sendo um espaço vazio fornecido como senha. 
+    * O terceiro código foi para comprovar que o PostgreSQL, mesmo em aplicações legadas, por padrão, não aceita senha vazia. Apesar de ser uma questão óbvia atualmente, em aplicações legadas era possível o acesso sem senha, vide MySQL.
+    * Antes de testar a wordlist, foi testada a repetição **postgres** em `user` e em `password`, o que retornou `Ok`pelo Patator. [Patator - Senha Encontrada](images/patator-postgres-senha-encontrada.png)
+    
+    * Em suma, a proteção está apenas em nível de software, mas a política de senha é fraca.
+    
+ * **Porta 5900 - VNC / Protocolo RFB**: 
+ - <u>Comando</u>: **patator vnc_login host=192.168.100.170 port=5900 password=FILE0 0=~/custom-wordlists/password-wordlist.txt**
+ - <u>Print</u>: [Patator - Senha](images/patator-vnc-senha.png)
+ - <u>Explicação<u/>: o protocolo usado pelo `VNC` (`RFB`) é conhecido por não usar o conceito de usuário, o que tornou mais rápido o teste.
+    * Foi testada a mesma wordlist usada nos demais testes, em que foi identificada a senha `password` como a correta. Sendo assim, a fragilidade desse serviço reside na política fraca de senha.
+    
 ## Arquivos Adicionais e Links Úteis
  - https://github.com/danielmiessler/SecLists / sudo apt update && sudo apt install seclists
  
